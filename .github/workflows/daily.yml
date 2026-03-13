@@ -1,0 +1,52 @@
+name: Daily Python Projects Generator
+
+on:
+  schedule:
+    - cron: '0 2 * * *'   # 7AM PKT  (UTC+5 = UTC 2AM)
+    - cron: '0 5 * * *'   # 10AM PKT (UTC+5 = UTC 5AM)
+  workflow_dispatch:        # Manual trigger from GitHub UI anytime
+
+jobs:
+  generate-morning:
+    # Runs at 7AM PKT only
+    if: github.event.schedule == '0 2 * * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install anthropic requests
+
+      - name: Run Morning Project Generator (7AM PKT)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PERSONAL_TOKEN: ${{ secrets.PERSONAL_TOKEN }}
+        run: python project1_morning.py
+
+  generate-afternoon:
+    # Runs at 10AM PKT only
+    if: github.event.schedule == '0 5 * * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install anthropic requests
+
+      - name: Run Afternoon Project Generator (10AM PKT)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PERSONAL_TOKEN: ${{ secrets.PERSONAL_TOKEN }}
+        run: python project2_afternoon.py
